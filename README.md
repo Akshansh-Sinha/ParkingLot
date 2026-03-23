@@ -23,6 +23,117 @@ The project is structured into several core packages to ensure modularity and ex
 - **Strategy Pattern**: The `SlotAllocationStrategy` interface allows for different algorithms to be plugged in for finding available slots.
 - **Factory Pattern**: The `SlotFactory` is used for consistent and clean object creation of different `ParkingSlot` types.
 
+## 📊 UML Class Diagram
+
+```mermaid
+classDiagram
+    class ParkingLot {
+        -SlotManager slotManager
+        -BillingService billingService
+        -TicketService ticketService
+        -ParkingLot instance$
+        +getInstance(SlotManager, BillingService, TicketService) ParkingLot
+        +park(Vehicle, long, SlotType, int) ParkingTicket
+        +exit(ParkingTicket, long) double
+        +status() Map~SlotType, Long~
+    }
+
+    class SlotManager {
+        -List~ParkingSlot~ slots
+        -SlotAllocationStrategy strategy
+        +findSlot(Vehicle, int, SlotType) ParkingSlot
+        +getAvailability() Map~SlotType, Long~
+    }
+
+    class BillingService {
+        -Map~SlotType, Integer~ rates
+        +calculateBill(ParkingTicket, long) double
+    }
+
+    class TicketService {
+        +createTicket(Vehicle, ParkingSlot, long, int) ParkingTicket
+    }
+
+    class ParkingSlot {
+        <<abstract>>
+        -int id
+        -SlotType type
+        -boolean isAvailable
+        +park()
+        +free()
+        +getType() SlotType
+        +isAvailable() boolean
+    }
+
+    class SmallSlot {
+    }
+    class MediumSlot {
+    }
+    class LargeSlot {
+    }
+
+    class Vehicle {
+        <<abstract>>
+        -String licensePlate
+        -VehicleType type
+        +getLicensePlate() String
+        +getType() VehicleType
+    }
+
+    class Bike {
+    }
+    class Car {
+    }
+    class Bus {
+    }
+
+    class ParkingTicket {
+        +String ticketId
+        +Vehicle vehicle
+        +ParkingSlot slot
+        +long entryTime
+        +int gateId
+    }
+
+    class SlotAllocationStrategy {
+        <<interface>>
+        +allocateSlot(Vehicle, int, List~ParkingSlot~, SlotType) ParkingSlot
+    }
+
+    class NearestSlotStrategy {
+        +allocateSlot(Vehicle, int, List~ParkingSlot~, SlotType) ParkingSlot
+    }
+
+    class SlotFactory {
+        +createSlot(SlotType, int) ParkingSlot
+    }
+
+    class SlotType {
+        <<enumeration>>
+        SMALL
+        MEDIUM
+        LARGE
+    }
+
+    ParkingLot o-- SlotManager
+    ParkingLot o-- BillingService
+    ParkingLot o-- TicketService
+    SlotManager o-- SlotAllocationStrategy
+    SlotManager o-- ParkingSlot : contains
+    ParkingSlot <|-- SmallSlot
+    ParkingSlot <|-- MediumSlot
+    ParkingSlot <|-- LargeSlot
+    Vehicle <|-- Bike
+    Vehicle <|-- Car
+    Vehicle <|-- Bus
+    SlotAllocationStrategy <|.. NearestSlotStrategy
+    ParkingTicket --> Vehicle
+    ParkingTicket --> ParkingSlot
+    ParkingSlot --> SlotType
+    ParkingLot ..> ParkingTicket : creates via TicketService
+    SlotFactory ..> ParkingSlot : creates
+```
+
 ### Project Structure
 
 ```text
